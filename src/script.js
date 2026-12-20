@@ -310,7 +310,9 @@ if (progressBar || chapterSections.length) {
   accept.addEventListener('click', () => setChoice('accepted'));
   buttons.append(reject, accept);
   panel.append(heading, description, buttons);
-  document.body.appendChild(panel);
+  const intro = document.querySelector('.hero, .article-hero, .page-hero, .reader-hero');
+  if (intro) intro.after(panel);
+  else document.body.appendChild(panel);
 
   const settings = document.createElement('button');
   settings.type = 'button';

@@ -1,3 +1,4 @@
+import { readNav, releaseNotice } from './reading.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -121,6 +122,7 @@ for (const lang of langs) {
   const pathname = routePath(lang, 'buy');
   const description = p.lead;
   const body = [
+    releaseNotice(lang),
     `<section class="prose-section"><h2>${esc(p.amazonHeading)}</h2><p>${esc(p.amazonText)}</p></section>`,
     `<section class="prose-section"><h2>${esc(p.flowHeading)}</h2><p><strong>${esc(p.flowText)}</strong></p><p>${esc(p.flowNote)}</p></section>`,
     `<section class="prose-section"><h2>${esc(p.policyHeading)}</h2><p>${esc(p.policyText)}</p></section>`,
@@ -194,9 +196,9 @@ function walk(dir) {
 
 for (const file of walk(dist).filter(file => file.endsWith('.html'))) {
   let html = fs.readFileSync(file, 'utf8');
-  if (!html.includes('id="mainNav"') || html.includes('data-purchase-nav="true"')) continue;
+  if (!html.includes('id="mainNav"') || html.includes('data-read-nav="true"')) continue;
   const lang = languageForFile(file);
-  const link = `<a href="${routePath(lang, 'buy')}" data-purchase-nav="true">${esc(purchase[lang].nav)}</a>`;
+  const link = readNav(lang);
   html = html.replace(/(<a href="[^"]*\/author\/"[^>]*>.*?<\/a>)/s, `$1${link}`);
   fs.writeFileSync(file, html);
 }
